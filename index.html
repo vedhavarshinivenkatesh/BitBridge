@@ -1,0 +1,93 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>BitBridge • Binary Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#132f30;font:16px/1.5 system-ui}header,main{width:min(1030px,92%);margin:auto}header,.row,nav,.bits,.brand{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}header{padding:20px 0;border-bottom:1px solid #d9ded6}.brand{font-size:23px;letter-spacing:-1px;font-weight:800;gap:9px}svg{width:37px}button,input{font:inherit;color:inherit;border:1px solid #d3dbd5;border-radius:12px;background:white;padding:11px 16px;font-weight:650;cursor:pointer}button:hover{filter:brightness(.94)}button:focus-visible,input:focus-visible{outline:4px solid #ed9228;outline-offset:3px}nav{gap:3px;background:#e7ebe4;border-radius:14px;padding:4px}nav button{background:none;border:none;padding:8px 16px}nav .sel{background:white;box-shadow:0 1px 4px #1232}h1{font-size:clamp(32px,5vw,52px);line-height:1.1;letter-spacing:-.055em;margin:8px 0 12px}p{margin:6px 0;color:#476460}main{padding:34px 0}.tag,small{font-size:12px;font-weight:750;letter-spacing:1.5px;text-transform:uppercase;color:#226860}.panel{margin:24px 0 18px;padding:30px;border-radius:24px;background:radial-gradient(#ffffff10 1px,transparent 1px) 0 0/15px 15px,#103b39;color:white}.panel small{color:#b7dbcd}.bits{gap:9px;margin:23px 0}.bit{flex:1;min-width:0;padding:13px 0;background:#24504e;border-color:#547573;color:white;font:bold 34px monospace}.bit span{display:block;font:600 15px system-ui;margin-top:10px;color:#d3ebe6}.bit[aria-pressed=true]{background:#c6f67e;color:#13392e;border-color:#c6f67e}.bit[aria-pressed=true] span{color:#28523d}.dot{font-size:35px;color:#ffc179}.ghost{color:white;background:transparent;border-color:#638480;padding:7px 13px}.num{font:bold clamp(24px,4vw,39px) monospace;letter-spacing:1px;overflow-wrap:anywhere}.sum{font-size:20px;color:#d4f49f}.cards{display:grid;grid-template-columns:1.1fr 1fr;gap:17px}article{background:white;border:1px solid #dce2dc;border-radius:20px;padding:23px;min-width:0}article:last-child{background:#e4f1ec}h2{font-size:21px;letter-spacing:-.6px;margin:0 0 12px}input{width:100%;min-width:0;cursor:text}form{display:flex;gap:9px;margin:10px 0}.go{background:#105b50;color:white;border:none;white-space:nowrap}.mini{padding:7px 12px;margin:6px 5px 0 0;font-size:14px}#tip{font-weight:550;margin:10px 0}summary{cursor:pointer;font-weight:700;margin-top:12px}footer{text-align:center;font-size:14px;margin:20px;color:#496461}.right{text-align:right}.sub{font-size:14px}.warn{color:#a13618}.large{font-size:20px}.large p,.large button:not(.bit){font-size:1.12em}
+@media(max-width:710px){header{flex-wrap:wrap;gap:10px;padding:13px 0}nav{order:3;width:100%}nav button{flex:1}.brand{font-size:21px}main{padding:20px 0}.panel,article{padding:16px}.bits{display:grid;grid-template-columns:repeat(4,1fr);margin:15px 0;gap:7px}.bit{font-size:24px;padding:7px 0}.bit span{margin-top:3px}.dot{grid-column:1/-1;font:600 12px system-ui}.dot:after{content:attr(data-label)}.cards{grid-template-columns:1fr}.row{flex-wrap:wrap;gap:6px}.num{font-size:21px}.sum{font-size:16px}button{padding:9px 11px}.panel{margin-top:15px}.large nav button{font-size:16px}}
+
+.lesson{margin-top:18px;padding:16px 20px;background:#fff3d9;border:1px solid #ecd7ac;border-radius:18px}
+.lesson p{color:#364740}.strip{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:12px 0}
+.strip i{height:24px;background:#ffffff24;border-radius:3px;transition:background .25s}
+.strip i:nth-child(4n){margin-right:3px}
+.strip .filled{background:#ffc179}
+@media(prefers-reduced-motion:reduce){.strip i{transition:none}}
+@media(min-width:711px) and (max-width:965px){.bits{gap:4px}.bit span{font-size:12px}.panel{padding:15px}}
+@media(max-width:420px){.brand{font-size:18px;gap:4px}svg{width:30px}.large header button{font-size:16px}.row .right{text-align:left}}
+</style>
+<header><div class=brand><svg viewBox="0 0 40 40" aria-hidden=true><rect width="40" height="40" rx="12" fill="#103b39"/><path d="M9 29V18Q20 1 31 18V29M16 29V18M24 29V18" fill="none" stroke="#c6f67e" stroke-width="4"/></svg>BitBridge</div><nav><button id=lab>Explore</button><button id=quiz>Practice</button></nav><div><button id=font aria-label="Large text" aria-pressed=false>Aa</button> <button id=lang>Tanglish</button></div></header>
+<main id=app></main>
+<script>
+const $=id=>document.getElementById(id), weights=Array.from({length:12},(_,i)=>2**(7-i))
+let ta=false,practice=false,n=412,q=0,score=0,miss=false,done=false,message='',saved=412
+let tasks=[13,42,189,25.75,0.5625]
+const T=(a,b)=>ta?b:a, binary=()=>n.toString(2).padStart(12,'0'),num=()=>n/16
+let step=-1,previous=412
+function lesson(){
+ const cues=[
+ T('Start with 25. Only 16, 8 and 1 are on. The empty strip represents one more unit divided into 16 parts.','25-la aarambippom. 16, 8, 1 mattum on. Innum oru unit-ai 16 sama paagamaa pirichirukkom.'),
+ T('The first bit after the point adds half. Eight of the 16 parts light up.','Point-kku appuram mudhal bit paadhi serkkum. 16-la 8 paagam nirambum.'),
+ T('The next bit adds a quarter. Now 12 of 16 parts are full. Binary .11 means 0.5 + 0.25, or 0.75.','Adutha bit kaal pangu serkkum. Ippo 16-la 12 paagam. Binary .11-na 0.5 + 0.25, adhaavadhu 0.75.'),
+ T('Your turn. Build 25.625 from 25. Keep the whole bits and fill 10 of 16 parts.','Ippo neenga 25-la irundhu 25.625 uruvaakkunga. Muzhu pagudhiya maathaama 16-la 10 paagam nirappunga.')]
+ return step<0?`<button class=mini id=start>${T('Guided lesson · Why does .11 mean 0.75?','Paadam · .11 eppadi 0.75 aagum?')} →</button>`:`<section class=lesson><div class=row><b>${T('Binary fractions','Binary pinnangal')} · ${step+1}/4</b><button id=exit class=mini>${T('Exit lesson','Veliyeru')}</button></div><p>${cues[step]}</p><div class=row><button id=back class=mini ${step===0?'disabled':''}>← ${T('Back','Pinne')}</button><button class=go id=forward></button></div><div role=status id=guide></div></section>`
+}
+function jump(i){step=i;n=i<0?previous:[400,408,412,400][i];render()}
+function render(){
+ $('lang').innerText=ta?'English':'Tanglish'
+ $('lab').className=practice?'':'sel';$('quiz').className=practice?'sel':''
+ $('lab').innerText=T('Explore','Paarkalaam');$('quiz').innerText=T('Practice','Payirchi')
+ $('app').innerHTML=`<div class=tag>${practice?T('Challenge','Savaal')+' '+(q+1)+' / 5':'01   /   '+T('Number systems','En muraigal')}</div>
+<h1>${practice?T('Build ','Uruvaakku ')+tasks[q]:T('How binary works','Binary eppadi velai seiyum?')}</h1>
+<p>${practice?T('Switch on the tiles that add up to the target.','Target vara thevaiyaana tiles-ai on pannunga.'):T('Tap a bit to flip it. Each 1 adds the value shown below it.','Oru bit-ai thottu maathunga. 1 irundhaa keezha irukkura value-ai koottunga.')}</p>
+${practice?'':lesson()}<section class=panel><div class=row><small>8 + 4 bits</small><button class=ghost id=clear>${T('Clear bits','Azhikka')}</button></div>
+<div class=bits>${weights.map((w,i)=>(i==8?`<div class=dot data-label=" ${T('Fractional bits','Pinna bits')}">.</div>`:'')+`<button class=bit id=b${i} aria-label="Bit worth ${w}"></button>`).join('')}</div>
+<div class=strip aria-hidden=true id=strip></div><div id=fraction class=sub></div><div class=row aria-live=polite><div><small>Binary</small><div class=num id=bin></div></div><div class=right><small>Decimal</small><div class=num id=dec></div></div></div><div id=sum class=sum></div></section>
+<div class=cards><article>${practice?`<h2>${T('First try','Mudhal muyarchi')} · ${score}/5</h2><button class=go id=check></button> <button id=hint>${T('Hint','Udhavi')}</button><p id=feedback role=status></p>`:`<h2><label for=entry>${T('Try a decimal number','Decimal ennai podunga')}</label></h2><form id=convert><input id=entry inputmode=decimal required><button class=go>${T('Show bits','Kaattu')} →</button></form><p class=sub>0 – 255.9375 · ${T('Steps of','Idaiveli')} 0.0625</p><div id=error class=warn role=alert></div>${[25.75,189,0.5].map(v=>`<button class=mini data-v="${v}">${v}</button>`).join('')}`}</article>
+<article><h2>${T('Why it works','Idhu eppadi?')}</h2><p id=tip></p><details><summary>${T('Group into octal & hex','Octal, hex-aa pirikka')}</summary><div id=groups></div></details></article></div><footer>${T('Works offline when downloaded · No account needed','Download panninaa offline-la velai seiyum · Account thevai illai')}</footer>`
+ weights.forEach((w,i)=>$('b'+i).onclick=()=>change(n^(w*16)))
+ $('clear').onclick=()=>change(0)
+ if(!practice){
+ if(step<0)$('start').onclick=()=>{previous=n;jump(0)}
+ else {
+ $('exit').onclick=()=>jump(-1)
+ $('back').onclick=()=>jump(step-1)
+ $('forward').onclick=()=>{
+ if(step<3)jump(step+1)
+ else if(n===410){step=-1;render()}
+ else $('guide').innerText=Math.floor(num())!==25?T('Restore 16 + 8 + 1 first.','Mudhalil 16 + 8 + 1 podunga.'):T('Hint: 10 parts = 8 + 2. Try half and one eighth.','10 paagam = 8 + 2. Paadhi-yum ettula oru pangum try pannunga.')
+ }
+ }
+ $('convert').onsubmit=e=>{e.preventDefault();let s=$('entry').value.trim(),v=Number(s)*16
+ if(!/^(?:\d+\.?\d*|\.\d+)$/.test(s)||!Number.isInteger(v)||v>4095){$('error').innerText=T('Use a number in range, in multiples of 0.0625. Try 2.125.','0.0625-in madangai podunga. 2.125 try pannunga.');return}change(v)}
+ document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>change(+b.dataset.v*16))
+ }else{
+ $('check').onclick=()=>{if(done){if(q===4){q=score=0;tasks=tasks.map((v,i)=>(v+(i<3?1:0.0625))%256)}else q++;n=0;done=miss=false;message='';render();return}
+ if(num()===tasks[q]){done=true;if(!miss)score++;message='ok'}else{miss=true;message='wrong'}paint()}
+ $('hint').onclick=()=>{miss=true;message='hint';paint()}
+ }
+ paint()
+}
+function change(v){if(step>=0&&step<3)return;n=v;message='';paint()}
+function paint(){
+ let s=binary(),a=s.slice(0,8),b=s.slice(8),on=weights.filter((_,i)=>+s[i])
+ weights.forEach((w,i)=>{let el=$('b'+i);el.innerHTML=s[i]+'<span>'+w+'</span>';el.setAttribute('aria-pressed',!!+s[i]);el.disabled=done||(step>=0&&step<3)})
+ $('clear').disabled=done||(step>=0&&step<3)
+ $('strip').innerHTML=Array.from({length:16},(_,i)=>i<n%16?'<i class=filled></i>':'<i></i>').join('')
+ $('fraction').innerText=T('Fraction','Pinnam')+' · '+(n%16)+'/16 = '+num()%1
+ if(step>=0){
+ $('forward').innerText=step<3?T('Next →','Aduthu →'):n===410?T('Finish ✓','Mudikka ✓'):T('Get a hint','Udhavi')
+ $('guide').innerText=step===3&&n===410?T('Correct! 0.5 + 0.125 = 0.625.','Sari! 0.5 + 0.125 = 0.625.'):''
+ }
+ if(!practice)$('convert').parentNode.hidden=step>=0
+ $('bin').innerText=a+'.'+b;$('dec').innerText=num();$('sum').innerText=on.length?on.join(' + ')+' = '+num():'0'
+ $('tip').innerText=T('Each step right halves the value. ','Valadhu pakkam pogumbodhu ovvoru value-um paadhi aagum. ')+Math.floor(num())+T(' from whole bits + ',' muzhu pagudhi + ')+(num()%1)+T(' from fractional bits.',' pinna pagudhi.')
+ $('groups').innerHTML=[3,4].map(k=>{let x=a.padStart(3===k?9:8,'0'),y=b.padEnd(k===3?6:4,'0'),r=new RegExp('.{'+k+'}','g'),f=z=>z.match(r).join(' '),g=z=>z.match(r).map(t=>parseInt(t,2).toString(2**k)).join('').toUpperCase();return '<p>'+k+T(' bits per digit',' bits oru digit')+' · '+(k===3?'Octal':'Hex')+'<br><code>'+f(x)+' . '+f(y)+'</code> → <b>'+g(x)+'.'+g(y)+'</b></p>'}).join('')
+ if(!practice){$('entry').value=num();$('error').innerText='';return}
+ $('check').innerText=done?(q===4?T('New round','Pudhu round'):T('Next →','Aduthu →')):T('Check answer','Sari paaru')
+ $('hint').disabled=done
+ let w=weights.find(w=>(n^(tasks[q]*16))&w*16)
+ $('feedback').innerText=done?T('Correct! ','Sari! ')+(q===4?T('Round complete.','Round mudinjadhu.'):''):message==='hint'?(w?T('Switch ','Maathunga ')+w+((n&w*16)?' OFF':' ON'):T('Ready to check!','Check pannunga!')):message==='wrong'?T('Try again. You are ','Thirumba try pannunga. ')+Math.abs(tasks[q]-num())+(num()>tasks[q]?T(' over.',' adhigam.'):T(' short.',' kammi.')):T('Hints count as help. You can always retry.','Hint eduthaa first try point kidaikkaadhu. Thirumba try pannalaam.')
+}
+$('lab').onclick=()=>{if(practice){practice=done=false;n=saved;render()}}
+$('quiz').onclick=()=>{if(!practice){saved=step>=0?previous:n;step=-1;practice=true;n=q=score=0;miss=done=false;message='';render()}}
+$('lang').onclick=()=>{ta=!ta;render()}
+$('font').onclick=()=>{let big=document.body.classList.toggle('large');$('font').setAttribute('aria-pressed',big)}
+render()
+</script></html>
